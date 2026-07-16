@@ -1,0 +1,51 @@
+# ==========================================================
+#  .gitignore — DANH SÁCH FILE CẤM ĐƯA LÊN GITHUB
+#  Git sẽ bỏ qua mọi thứ liệt kê ở đây khi bạn commit/push.
+# ==========================================================
+
+# ---------- 🔒 BẢO MẬT — QUAN TRỌNG NHẤT ----------
+# File chứa khóa bí mật. TUYỆT ĐỐI không để lên GitHub.
+.env
+.env.local
+.env.*.local
+
+# Nhưng VẪN CHO PHÉP bản mẫu (không có giá trị thật) lên GitHub:
+!.env.example
+
+# Các loại file khóa/chứng chỉ khác
+*.pem
+*.key
+*.p12
+
+
+# ---------- 📦 Thư viện cài về (rất nặng, không cần lưu) ----------
+# Ai tải code về chỉ cần chạy "npm install" là có lại.
+node_modules/
+.pnp/
+.yarn/
+
+
+# ---------- 🏗️ File do máy tự sinh khi build ----------
+dist/
+build/
+.vite/
+.next/
+coverage/
+
+
+# ---------- 💻 File rác của hệ điều hành ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# ---------- 🛠️ Cấu hình riêng của trình soạn thảo ----------
+.vscode/
+.idea/
+
+
+# ---------- 📝 Nhật ký / tạm ----------
+*.log
+npm-debug.log*
+yarn-error.log*
+.cache/

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD — App quản lý bán hàng (POS)</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --surface:#ffffff; --text:#1f2733; --muted:#5b6675;
+    --line:#e4e8ee; --brand:#2563eb; --brand-soft:#eaf1ff;
+    --mvp:#0f9d58; --mvp-soft:#e6f5ec; --later:#b07d00; --later-soft:#fbf1d8;
+    --code-bg:#f1f3f7; --accent:#7c3aed; --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+    --radius:12px; --maxw:1180px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f141b; --surface:#171e27; --text:#e6eaf0; --muted:#9aa7b8;
+      --line:#28323f; --brand:#6ea8ff; --brand-soft:#16233a;
+      --mvp:#4ec08a; --mvp-soft:#12291d; --later:#e2b64d; --later-soft:#2b2410;
+      --code-bg:#1e2632; --accent:#b794f6; --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    line-height:1.65; font-size:16px;
+  }
+  a{color:var(--brand); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.top{
+    background:linear-gradient(135deg,var(--brand),var(--accent));
+    color:#fff; padding:38px 24px;
+  }
+  header.top .inner{max-width:var(--maxw); margin:0 auto}
+  header.top h1{margin:0 0 8px; font-size:1.9rem; line-height:1.25}
+  header.top p{margin:2px 0; opacity:.95}
+  .badges{margin-top:14px; display:flex; gap:8px; flex-wrap:wrap}
+  .pill{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35);
+    padding:4px 12px; border-radius:999px; font-size:.82rem; font-weight:600}
+
+  .layout{max-width:var(--maxw); margin:0 auto; display:grid;
+    grid-template-columns:250px 1fr; gap:28px; padding:28px 24px}
+
+  /* Table of contents */
+  nav.toc{position:sticky; top:16px; align-self:start; max-height:calc(100vh - 32px);
+    overflow:auto; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:16px 14px; box-shadow:var(--shadow)}
+  nav.toc h2{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em;
+    color:var(--muted); margin:0 0 10px}
+  nav.toc ol{list-style:none; margin:0; padding:0; counter-reset:toc}
+  nav.toc li{counter-increment:toc; margin:2px 0}
+  nav.toc a{display:block; padding:6px 10px; border-radius:8px; color:var(--text);
+    font-size:.9rem; transition:background .15s}
+  nav.toc a::before{content:counter(toc)". "; color:var(--muted); font-weight:600}
+  nav.toc a:hover{background:var(--brand-soft); text-decoration:none}
+
+  main{min-width:0}
+  section{background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:24px 26px; margin-bottom:22px; box-shadow:var(--shadow); scroll-margin-top:16px}
+  section > h2{margin:0 0 16px; font-size:1.35rem; display:flex; align-items:center; gap:10px;
+    padding-bottom:12px; border-bottom:2px solid var(--line)}
+  section .num{background:var(--brand); color:#fff; width:30px; height:30px; flex:0 0 30px;
+    border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:.95rem}
+  h3{margin:22px 0 10px; font-size:1.05rem; color:var(--text)}
+  h3:first-of-type{margin-top:4px}
+  p{margin:10px 0}
+  .muted{color:var(--muted)}
+
+  /* Badges MVP / Sau */
+  .tag{display:inline-block; font-size:.72rem; font-weight:700; padding:2px 8px;
+    border-radius:6px; vertical-align:middle; white-space:nowrap}
+  .tag.mvp{background:var(--mvp-soft); color:var(--mvp); border:1px solid var(--mvp)}
+  .tag.later{background:var(--later-soft); color:var(--later); border:1px solid var(--later)}
+
+  /* User stories */
+  .stories{list-style:none; margin:0; padding:0; counter-reset:story}
+  .stories li{counter-increment:story; display:flex; gap:12px; padding:9px 0;
+    border-bottom:1px dashed var(--line)}
+  .stories li:last-child{border-bottom:none}
+  .stories li::before{content:counter(story); flex:0 0 26px; height:26px;
+    background:var(--code-bg); color:var(--muted); border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; font-size:.78rem; font-weight:700}
+  .stories .body{flex:1}
+  .grp{margin:20px 0 8px; font-weight:700; color:var(--accent); font-size:1rem}
+  .grp:first-child{margin-top:0}
+
+  /* Persona cards */
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:8px}
+  .card{background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:16px}
+  .card h4{margin:0 0 8px; font-size:1rem}
+  .card .role{font-size:.78rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.05em}
+
+  /* Tables */
+  .tablewrap{overflow-x:auto; margin:12px 0; border:1px solid var(--line); border-radius:10px}
+  table{border-collapse:collapse; width:100%; font-size:.92rem; min-width:520px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+  thead th{background:var(--brand-soft); color:var(--text); font-size:.82rem;
+    text-transform:uppercase; letter-spacing:.03em; position:sticky; top:0}
+  tbody tr:nth-child(even){background:rgba(127,127,127,.04)}
+  tbody tr:hover{background:var(--brand-soft)}
+  td code, .mono{font-family:"SF Mono",SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;
+    font-size:.86em; background:var(--code-bg); padding:1px 6px; border-radius:5px}
+
+  /* Data model cards */
+  .entities{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .entity{background:var(--bg); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .entity .name{background:var(--code-bg); padding:9px 14px; font-weight:700; font-family:monospace;
+    display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line)}
+  .entity ul{list-style:none; margin:0; padding:10px 14px; font-size:.85rem}
+  .entity li{padding:3px 0; font-family:monospace; color:var(--muted)}
+  .entity li .k{color:var(--text)}
+  .shopid{background:var(--accent); color:#fff; font-size:.66rem; font-weight:700;
+    padding:2px 7px; border-radius:5px; font-family:sans-serif}
+  .callout{background:var(--brand-soft); border-left:4px solid var(--brand);
+    padding:12px 16px; border-radius:0 8px 8px 0; margin:14px 0; font-size:.92rem}
+  .callout.warn{background:var(--later-soft); border-left-color:var(--later)}
+
+  /* Check list */
+  .checks{list-style:none; margin:0; padding:0; counter-reset:chk}
+  .checks li{counter-increment:chk; display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
+  .checks li:last-child{border-bottom:none}
+  .checks li::before{content:"✓"; flex:0 0 26px; height:26px; background:var(--mvp-soft);
+    color:var(--mvp); border:1px solid var(--mvp); border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:.85rem}
+
+  ul.plain{margin:10px 0; padding-left:22px}
+  ul.plain li{margin:5px 0}
+
+  footer{max-width:var(--maxw); margin:0 auto; padding:24px; color:var(--muted); font-size:.85rem; text-align:center}
+
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr; padding:18px 14px}
+    nav.toc{position:static; max-height:none; order:-1}
+    .cards,.entities{grid-template-columns:1fr}
+    header.top{padding:28px 18px}
+    header.top h1{font-size:1.5rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <h1>PRD — App quản lý bán hàng (POS) cho cửa hàng nhỏ</h1>
+    <p>Tài liệu yêu cầu sản phẩm · viết dễ hiểu cho người không rành lập trình</p>
+    <p>Ngày 14/07/2026 · Nguồn: research.md &amp; yeu-cau-mvp.md</p>
+    <div class="badges">
+      <span class="pill">🌐 Web · máy tính</span>
+      <span class="pill">📶 Chạy offline</span>
+      <span class="pill">☁️ Sao lưu đám mây</span>
+      <span class="pill">🏪 1 shop (MVP)</span>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc">
+    <h2>Mục lục</h2>
+    <ol>
+      <li><a href="#p1">Bài toán &amp; khách hàng</a></li>
+      <li><a href="#p2">Giải pháp</a></li>
+      <li><a href="#p3">User stories</a></li>
+      <li><a href="#p4">Danh sách màn hình</a></li>
+      <li><a href="#p5">Mô hình dữ liệu (multi-tenant)</a></li>
+      <li><a href="#p6">Dữ liệu mẫu</a></li>
+      <li><a href="#p7">Tiêu chí kiểm thử</a></li>
+      <li><a href="#p8">Ngoài phạm vi</a></li>
+      <li><a href="#p9">Ghi chú &amp; câu hỏi mở</a></li>
+    </ol>
+    <p class="muted" style="font-size:.75rem;margin-top:14px">
+      <span class="tag mvp">MVP</span> làm ở bản đầu ·
+      <span class="tag later">Sau</span> để bản sau
+    </p>
+  </nav>
+
+  <main>
+    <!-- 1 -->
+    <section id="p1">
+      <h2><span class="num">1</span> Bài toán &amp; khách hàng</h2>
+      <p><strong>Khách hàng:</strong> chủ và nhân viên của một <strong>cửa hàng bán lẻ nhỏ</strong> ở Việt Nam.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="role">Người dùng 1</div>
+          <h4>👩 Chủ shop (chị Lan)</h4>
+          <p class="muted" style="font-size:.9rem;margin:6px 0 0">
+            Không biết chính xác <strong>lãi/lỗ</strong>; sợ <strong>thất thoát hàng/tiền</strong>;
+            <strong>mù mờ tồn kho</strong>; phụ thuộc sổ giấy; khó kiểm soát khi vắng mặt.
+          </p>
+        </div>
+        <div class="card">
+          <div class="role">Người dùng 2</div>
+          <h4>🧑 Nhân viên thu ngân (em Minh)</h4>
+          <p class="muted" style="font-size:.9rem;margin:6px 0 0">
+            Cần <strong>bán thật nhanh</strong> lúc đông khách; <strong>sợ mất mạng là đứng hình</strong>;
+            dễ <strong>tính nhầm tiền thối / giảm giá</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="callout">
+        Phần mềm hiện có (KiotViet, Sapo, POS365, Loyverse) hoặc <strong>phức tạp khó dùng</strong>,
+        hoặc <strong>phụ thuộc mạng</strong>, hoặc <strong>chi phí thuê bao</strong> là gánh nặng với shop siêu nhỏ.
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="p2">
+      <h2><span class="num">2</span> Giải pháp (từ góc nhìn người dùng)</h2>
+      <p>Một app POS <strong>chạy trên web bằng máy tính</strong>, <strong>tiếng Việt</strong>,
+      <strong>đơn giản – nhanh</strong>, <strong>chạy được khi mất mạng</strong> và
+      <strong>tự sao lưu lên đám mây</strong> khi có mạng.</p>
+      <p>Nhân viên bán hàng gọn gàng; chủ shop thấy được doanh thu, lãi, tồn kho và hàng sắp hết —
+      mà nhân viên <strong>không</strong> xem được thông tin nhạy cảm.</p>
+    </section>
+
+    <!-- 3 -->
+    <section id="p3">
+      <h2><span class="num">3</span> User stories</h2>
+      <p class="muted">Định dạng: “Là <em>&lt;ai&gt;</em>, tôi muốn <em>&lt;tính năng&gt;</em>, để <em>&lt;lợi ích&gt;</em>.”</p>
+
+      <div class="grp">A · Đăng nhập &amp; phân quyền</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn đăng nhập bằng tài khoản + mật khẩu, để chỉ tôi truy cập được phần quản lý.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn đăng nhập bằng tài khoản riêng, để mọi đơn tôi bán được ghi tên tôi.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn tạo/sửa/xóa tài khoản nhân viên và gán vai trò, để kiểm soát ai được làm gì.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn nhân viên <strong>không</strong> xem được giá gốc, lãi và báo cáo tổng, để bảo vệ thông tin kinh doanh.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>người dùng</strong>, tôi muốn đăng xuất / chuyển người ở đầu ca, để đúng người chịu trách nhiệm đơn hàng.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>nhân viên</strong>, tôi muốn đăng nhập nhanh bằng mã PIN, để thao tác nhanh lúc đông khách.</div></li>
+      </ol>
+
+      <div class="grp">B · Sản phẩm &amp; tồn kho</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn thêm/sửa/xóa sản phẩm, để danh mục hàng luôn cập nhật.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn mỗi sản phẩm có <strong>giá bán</strong> và <strong>giá gốc</strong>, để hệ thống tính được lãi.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn quản lý <strong>tồn kho</strong> theo từng sản phẩm, để biết còn bao nhiêu hàng.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn gán sản phẩm vào <strong>danh mục</strong>, để dễ tìm và xem báo cáo theo nhóm.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn mỗi sản phẩm có <strong>SKU</strong> và <strong>ảnh (tùy chọn)</strong>, để nhận diện sản phẩm.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn đặt <strong>ngưỡng cảnh báo sắp hết</strong>, để được nhắc nhập hàng kịp thời.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn <strong>nhập thêm hàng</strong> (tăng tồn), để cập nhật kho khi có hàng mới.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn tìm sản phẩm theo <strong>tên</strong> hoặc lọc theo <strong>danh mục</strong>, để thêm vào giỏ nhanh.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>chủ shop</strong>, tôi muốn sản phẩm có <strong>biến thể</strong> (size/màu) với tồn riêng, để bán hàng thời trang.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>nhân viên</strong>, tôi muốn <strong>quét mã vạch</strong> để thêm sản phẩm vào giỏ, để bán nhanh hơn.</div></li>
+      </ol>
+
+      <div class="grp">C · Bán hàng (giỏ → giảm giá → thu tiền → trừ tồn → in hóa đơn)</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn chọn sản phẩm và thêm vào <strong>giỏ</strong>, để bắt đầu một đơn.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn chỉnh <strong>số lượng</strong> từng món, để đúng nhu cầu khách.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn thấy <strong>tạm tính</strong> tự cập nhật, để biết tổng tiền tức thời.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn áp <strong>giảm giá cả đơn</strong> theo % hoặc số tiền, để chốt đơn theo thỏa thuận.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn mỗi lần giảm giá được <strong>ghi log</strong> (ai, bao nhiêu), để kiểm soát thất thoát.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn <strong>thanh toán tiền mặt</strong> và nhập tiền khách đưa, để app <strong>tính tiền thối</strong>.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn <strong>thanh toán chuyển khoản/QR</strong> và hiển thị mã QR, để khách quét trả tiền.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn <strong>tạo đơn</strong> khi thu tiền xong, để lưu giao dịch.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>hệ thống</strong>, khi tạo đơn tôi muốn <strong>tự trừ tồn kho</strong> đúng số lượng, để kho luôn chính xác.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn <strong>in hóa đơn</strong> (máy in nhiệt 80mm) hoặc bỏ qua, để giao cho khách.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn màn hình sẵn sàng cho khách kế tiếp sau khi xong đơn, để bán liên tục.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>nhân viên</strong>, tôi muốn giảm giá tới <strong>từng món</strong>, để linh hoạt hơn.</div></li>
+      </ol>
+
+      <div class="grp">D · Đơn hàng</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên/chủ</strong>, tôi muốn xem <strong>danh sách đơn</strong> và tìm theo ngày/mã, để tra cứu lại.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên/chủ</strong>, tôi muốn mở <strong>chi tiết đơn</strong> (món, SL, giảm giá, tổng, người bán, giờ), để xem lại chính xác.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn <strong>hủy đơn vừa bán</strong> khi bấm nhầm, để <strong>hoàn lại tồn kho</strong> đúng.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn mọi lần <strong>hủy đơn được ghi log</strong>, để tránh lạm dụng.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>nhân viên</strong>, tôi muốn xử lý <strong>trả hàng/hoàn tiền</strong> sau nhiều ngày, để phục vụ khách đổi trả.</div></li>
+      </ol>
+
+      <div class="grp">E · Khách hàng &amp; lịch sử</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn bán cho <strong>khách lẻ</strong> (không cần nhập thông tin), để bán nhanh.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>nhân viên</strong>, tôi muốn <strong>lưu thông tin khách</strong> và gắn vào đơn, để chăm khách quen.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>chủ shop</strong>, tôi muốn xem <strong>lịch sử mua</strong> của từng khách, để hiểu khách và tiếp thị.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>chủ shop</strong>, tôi muốn <strong>tích điểm/khách thân thiết</strong>, để giữ chân khách.</div></li>
+      </ol>
+
+      <div class="grp">F · Nhân viên</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn quản lý danh sách nhân viên và vai trò, để phân công rõ ràng.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn mỗi đơn ghi rõ <strong>nhân viên bán</strong>, để quy trách nhiệm.</div></li>
+        <li><div class="body"><span class="tag later">Sau</span> Là <strong>chủ shop</strong>, tôi muốn xem <strong>doanh thu theo nhân viên / theo ca</strong>, để đánh giá hiệu quả.</div></li>
+      </ol>
+
+      <div class="grp">G · Báo cáo (chỉ chủ shop xem)</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn xem <strong>doanh thu theo ngày</strong>, để nắm tình hình bán.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn xem <strong>lãi gộp</strong> = tổng (giá bán − giá gốc), để biết thực sự lời bao nhiêu.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn xem <strong>top sản phẩm bán chạy</strong>, để biết nên nhập gì.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn xem <strong>danh sách hàng sắp hết</strong>, để nhập hàng kịp thời.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn báo cáo <strong>chỉ mình tôi xem được</strong>, để bảo mật kinh doanh.</div></li>
+      </ol>
+
+      <div class="grp">H · Offline &amp; sao lưu</div>
+      <ol class="stories">
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>nhân viên</strong>, tôi muốn <strong>bán hàng, trừ tồn, in hóa đơn khi mất mạng</strong>, để không gián đoạn.</div></li>
+        <li><div class="body"><span class="tag mvp">MVP</span> Là <strong>chủ shop</strong>, tôi muốn khi có mạng dữ liệu <strong>tự đồng bộ/sao lưu lên đám mây</strong>, để hỏng máy không mất dữ liệu.</div></li>
+      </ol>
+    </section>
+
+    <!-- 4 -->
+    <section id="p4">
+      <h2><span class="num">4</span> Danh sách màn hình</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Màn hình</th><th>Ai dùng</th><th>Nội dung chính</th></tr></thead>
+          <tbody>
+            <tr><td>S1</td><td>Đăng nhập</td><td>Tất cả</td><td>Tài khoản + mật khẩu</td></tr>
+            <tr><td>S2</td><td><strong>Bán hàng (POS)</strong></td><td>Nhân viên, Chủ</td><td>Lưới/tìm sản phẩm · giỏ · giảm giá · thu tiền · in</td></tr>
+            <tr><td>S3</td><td>Danh sách đơn hàng</td><td>Nhân viên, Chủ</td><td>Tìm theo ngày/mã · mở chi tiết · hủy đơn</td></tr>
+            <tr><td>S4</td><td>Chi tiết đơn</td><td>Nhân viên, Chủ</td><td>Món, SL, giảm giá, tổng, người bán, giờ</td></tr>
+            <tr><td>S5</td><td>Danh sách sản phẩm</td><td>Chủ</td><td>Tìm/lọc · thêm/sửa/xóa · cảnh báo sắp hết</td></tr>
+            <tr><td>S6</td><td>Thêm/sửa sản phẩm</td><td>Chủ</td><td>Tên, danh mục, SKU, ảnh, giá bán, giá gốc, tồn, ngưỡng</td></tr>
+            <tr><td>S7</td><td>Nhập thêm hàng</td><td>Chủ</td><td>Chọn sản phẩm · tăng tồn</td></tr>
+            <tr><td>S8</td><td>Quản lý nhân viên</td><td>Chủ</td><td>Danh sách · thêm/sửa/xóa tài khoản · vai trò</td></tr>
+            <tr><td>S9</td><td>Báo cáo</td><td>Chủ</td><td>Doanh thu ngày · lãi gộp · top bán chạy · hàng sắp hết</td></tr>
+            <tr><td>S10</td><td>Cài đặt shop</td><td>Chủ</td><td>Tên shop, thông tin in hóa đơn</td></tr>
+            <tr><td>S11</td><td>Khách hàng <span class="tag later">Sau</span></td><td>Chủ, Nhân viên</td><td>Danh sách khách · lịch sử mua</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="p5">
+      <h2><span class="num">5</span> Mô hình dữ liệu (multi-tenant)</h2>
+      <div class="callout">
+        <strong>Nguyên tắc multi-tenant:</strong> <span class="mono">mọi bảng đều có <strong>shop_id</strong></span>
+        (đánh dấu <span class="shopid">shop_id</span>) để sẵn sàng nhiều cửa hàng. MVP chỉ vận hành <strong>1 shop, 1 quầy</strong>.
+      </div>
+      <div class="entities">
+        <div class="entity">
+          <div class="name">shops</div>
+          <ul>
+            <li><span class="k">id</span></li>
+            <li><span class="k">ten_shop</span></li>
+            <li><span class="k">thong_tin_in_hoadon</span></li>
+            <li><span class="k">tao_luc</span></li>
+          </ul>
+        </div>
+        <div class="entity">
+          <div class="name">users <span class="shopid">shop_id</span></div>
+          <ul>
+            <li><span class="k">id</span>, <span class="k">shop_id</span></li>
+            <li><span class="k">ten_dang_nhap</span></li>
+            <li><span class="k">mat_khau_hash</span> · mã hóa</li>
+            <li><span class="k">vai_tro</span> owner|staff</li>
+            <li><span class="k">ho_ten</span>, <span class="k">dang_hoat_dong</span></li>
+          </ul>
+        </div>
+        <div class="entity">
+          <div class="name">categories <span class="shopid">shop_id</span></div>
+          <ul>
+            <li><span class="k">id</span>, <span class="k">shop_id</span></li>
+            <li><span class="k">ten_danh_muc</span></li>
+          </ul>
+        </div>
+        <div class="entity">
+          <div class="name">products <span class="shopid">shop_id</span></div>
+          <ul>
+            <li><span class="k">id</span>, <span class="k">shop_id</span></li>
+            <li><span class="k">ten</span>, <span class="k">category_id</span></li>
+            <li><span class="k">sku</span>, <span class="k">anh_url</span> (nullable)</li>
+            <li><span class="k">gia_ban</span>, <span class="k">gia_goc</span></li>
+            <li><span class="k">ton_kho</span>, <span class="k">nguong_canh_bao</span></li>
+            <li><span class="k">dang_ban</span></li>
+          </ul>
+        </div>
+        <div class="entity">
+          <div class="name">orders <span class="shopid">shop_id</span></div>
+          <ul>
+            <li><span class="k">id</span>, <span class="k">shop_id</span>, <span class="k">ma_don</span></li>
+            <li><span class="k">user_id</span> (người bán)</li>
+            <li><span class="k">customer_id</span> (nullable)</li>
+            <li><span class="k">giam_gia_kieu</span>, <span class="k">giam_gia_gia_tri</span></li>
+            <li><span class="k">tong_tien</span>, <span class="k">hinh_thuc_tt</span></li>
+            <li><span class="k">tien_khach_dua</span>, <span class="k">tien_thoi</span></li>
+            <li><span class="k">trang_thai</span> ban|da_huy, <span class="k">tao_luc</span></li>
+          </ul>
+        </div>
+        <div class="entity">
+          <div class="name">order_items <span class="shopid">shop_id</span></div>
+          <ul>
+            <li><span class="k">id</span>, <span class="k">shop_id</span>, <span class="k">order_id</span></li>
+            <li><span class="k">product_id</span>, <span class="k">ten_luc_ban</span></li>
+            <li><span class="k">don_gia_luc_ban</span>, <span class="k">gia_goc_luc_ban</span></li>
+            <li><span class="k">so_luong</span>, <span class="k">thanh_tien</span></li>
+          </ul>
+        </div>
+        <div class="entity">
+          <div class="name">customers <span class="shopid">shop_id</span> <span class="tag later">Sau</span></div>
+          <ul>
+            <li><span class="k">id</span>, <span class="k">shop_id</span></li>
+            <li><span class="k">ten</span>, <span class="k">so_dien_thoai</span>, <span class="k">ghi_chu</span></li>
+          </ul>
+        </div>
+        <div class="entity">
+          <div class="name">activity_log <span class="shopid">shop_id</span></div>
+          <ul>
+            <li><span class="k">id</span>, <span class="k">shop_id</span>, <span class="k">user_id</span></li>
+            <li><span class="k">hanh_dong</span> giam_gia|huy_don</li>
+            <li><span class="k">chi_tiet</span>, <span class="k">tao_luc</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        💡 <strong>order_items</strong> lưu <span class="mono">don_gia_luc_ban</span> và
+        <span class="mono">gia_goc_luc_ban</span> <strong>tại thời điểm bán</strong>, để báo cáo lãi vẫn đúng
+        dù sau này giá sản phẩm thay đổi.
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="p6">
+      <h2><span class="num">6</span> Dữ liệu mẫu</h2>
+      <p class="muted">Dùng để test &amp; hình dung. Shop mẫu: <strong>“Tạp hóa Nhà Lan”</strong> (shop_id = 1).</p>
+
+      <h3>Người dùng &amp; danh mục</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Loại</th><th>Nội dung</th></tr></thead>
+          <tbody>
+            <tr><td>Chủ shop</td><td><code>lan</code> · vai trò <strong>owner</strong> · Chị Lan</td></tr>
+            <tr><td>Nhân viên</td><td><code>minh</code> · vai trò <strong>staff</strong> · Em Minh</td></tr>
+            <tr><td>Danh mục</td><td>Đồ uống · Bánh kẹo</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Sản phẩm</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Tên</th><th>SKU</th><th>Danh mục</th><th>Giá bán</th><th>Giá gốc</th><th>Tồn</th><th>Ngưỡng</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td>Nước suối 500ml</td><td><code>NS500</code></td><td>Đồ uống</td><td>5.000đ</td><td>3.500đ</td><td>40</td><td>10</td><td>Bình thường</td></tr>
+            <tr><td>Bánh quy hộp</td><td><code>BQ01</code></td><td>Bánh kẹo</td><td>35.000đ</td><td>25.000đ</td><td>8</td><td>10</td><td><span class="tag later">Sắp hết</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Đơn hàng mẫu (HD0001) — do em Minh bán</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Món</th><th>SL</th><th>Đơn giá bán</th><th>Giá gốc</th><th>Thành tiền</th></tr></thead>
+          <tbody>
+            <tr><td>Nước suối 500ml</td><td>1</td><td>5.000đ</td><td>3.500đ</td><td>5.000đ</td></tr>
+            <tr><td>Bánh quy hộp</td><td>1</td><td>35.000đ</td><td>25.000đ</td><td>35.000đ</td></tr>
+            <tr><td colspan="4" style="text-align:right"><strong>Giảm giá (số tiền)</strong></td><td>−2.000đ</td></tr>
+            <tr><td colspan="4" style="text-align:right"><strong>Tổng tiền</strong></td><td><strong>38.000đ</strong></td></tr>
+            <tr><td colspan="4" style="text-align:right">Tiền khách đưa → tiền thối</td><td>50.000đ → 12.000đ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        📊 <strong>Lãi gộp đơn này</strong> = (5.000−3.500) + (35.000−25.000) − 2.000 (giảm) = <strong>9.500đ</strong>.
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="p7">
+      <h2><span class="num">7</span> Tiêu chí kiểm thử</h2>
+      <p class="muted">Nguyên tắc: kiểm tra <strong>kết quả người dùng thấy</strong>, không phụ thuộc code bên trong.</p>
+      <ol class="checks">
+        <li><strong>Đăng nhập &amp; quyền:</strong> nhân viên đăng nhập được nhưng <strong>không</strong> mở được màn hình Báo cáo, không thấy giá gốc &amp; lãi.</li>
+        <li><strong>Sản phẩm:</strong> thêm sản phẩm với giá bán/giá gốc/tồn/ngưỡng; sản phẩm có <span class="mono">ton_kho ≤ nguong_canh_bao</span> hiện trong “hàng sắp hết”.</li>
+        <li><strong>Bán hàng:</strong> tạo đơn 2 món có giảm giá → <strong>tổng tiền đúng</strong>, <strong>tiền thối đúng</strong>, <strong>tồn kho trừ đúng</strong>.</li>
+        <li><strong>Giảm giá có log:</strong> sau khi giảm giá, có bản ghi trong <span class="mono">activity_log</span> (ai, mức giảm).</li>
+        <li><strong>Hủy đơn:</strong> hủy đơn vừa bán → tồn kho <strong>hoàn lại đúng</strong>, đơn chuyển <span class="mono">da_huy</span>, có log.</li>
+        <li><strong>Báo cáo:</strong> doanh thu ngày và lãi gộp tính đúng theo dữ liệu mẫu (đơn mẫu ra <strong>9.500đ</strong> lãi).</li>
+        <li><strong>Offline:</strong> rút mạng vẫn tạo đơn + in được; cắm mạng lại đơn được đồng bộ lên đám mây, <strong>không trùng, không mất</strong>.</li>
+        <li><strong>Multi-tenant:</strong> mọi truy vấn lọc theo <span class="mono">shop_id</span>; dữ liệu shop này không lẫn shop khác.</li>
+      </ol>
+    </section>
+
+    <!-- 8 -->
+    <section id="p8">
+      <h2><span class="num">8</span> Ngoài phạm vi (bản này)</h2>
+      <ul class="plain">
+        <li>Nhiều quầy (2–3 máy) + đồng bộ qua <strong>wifi nội bộ</strong>.</li>
+        <li>Biến thể sản phẩm (size/màu); quét mã vạch.</li>
+        <li>Quản lý khách hàng + lịch sử mua + tích điểm (chỉ để user story, <strong>không code trong MVP</strong>).</li>
+        <li>Trả hàng/hoàn tiền; giảm giá theo từng món.</li>
+        <li>Hóa đơn điện tử nối cơ quan thuế; đăng nhập PIN; báo cáo theo nhân viên/ca; bán đa kênh online.</li>
+        <li>Nhiều cửa hàng thật — chỉ <strong>chuẩn bị dữ liệu sẵn</strong> <span class="mono">shop_id</span>.</li>
+      </ul>
+    </section>
+
+    <!-- 9 -->
+    <section id="p9">
+      <h2><span class="num">9</span> Ghi chú &amp; câu hỏi còn mở</h2>
+      <ul class="plain">
+        <li>Thị trường: Việt Nam, tiếng Việt, tiền VND.</li>
+        <li>Pháp lý: nếu shop đạt doanh thu ≥ 1 tỷ/năm sẽ thuộc diện <strong>hóa đơn điện tử từ máy tính tiền</strong> (Nghị định 70/2025) — MVP in hóa đơn thường, chừa sẵn chỗ nối sau.</li>
+      </ul>
+      <div class="callout warn">
+        <strong>Câu hỏi còn mở (bước thiết kế kỹ thuật):</strong> chọn dịch vụ đám mây cụ thể ·
+        QR tĩnh hay động · có tính VAT trên hóa đơn không · ngành hàng cụ thể (F&amp;B sẽ khác luồng).
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  PRD này là bản trực quan của <strong>PRD.md</strong> · Mở file bằng trình duyệt, không cần mạng.
+</footer>
+
+</body>
+</html>

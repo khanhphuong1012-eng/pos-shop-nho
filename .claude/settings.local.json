@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C \"D:/Học Claude_Code\" rev-parse --is-inside-work-tree)",
+      "Bash(npx --yes skills@latest add mattpocock/skills)",
+      "Bash(npm -v)",
+      "Bash(npm config *)",
+      "Bash(curl -sS -m 15 -I https://registry.npmjs.org/)",
+      "Bash(npx --yes skills@latest add mattpocock/skills --fetch-retries=5 --fetch-retry-mintimeout=2000)",
+      "Bash(curl -sS -m 20 -I https://registry.npmjs.org/skills)",
+      "Bash(npm_config_registry=https://registry.npmjs.org/ npm view skills version)",
+      "Bash(NODE_OPTIONS=\"--dns-result-order=ipv4first\" npm view skills version)",
+      "Bash(NODE_OPTIONS=\"--dns-result-order=ipv4first\" npx --yes skills@latest add mattpocock/skills)",
+      "Bash(NODE_OPTIONS=\"--dns-result-order=ipv4first\" npx --yes skills@latest add Leonxlnx/taste-skill)",
+      "Bash(powershell.exe -NoProfile -Command \"[Environment]::GetEnvironmentVariable\\('NODE_OPTIONS','User'\\)\")",
+      "WebSearch",
+      "Bash(grep -v \"^\\\\.$\\\\|^\\\\.\\\\.$\")",
+      "Bash(echo \"CO - duong dan: D:\\\\\\\\Hoc Claude_Code\\\\\\\\.env\")"
+    ]
+  }
+}
